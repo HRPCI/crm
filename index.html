@@ -204,13 +204,13 @@ const fmtT=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600
 async function loadCS(){
   const d=S.rd||today();
   try{const r=await api('callstats',{date:d});if(!r.ok)throw new Error(r.error);S.cs=r}
-  catch(e){S.cs={date:d,stats:[]};toast(e.message)}
+  catch(e){S.cs={date:d,stats:[],err:e.message};toast(e.message)}
 }
 function callSec(){
   const d=S.rd||today();
   if(!S.cs||S.cs.date!==d)return'<h2>Calls &amp; talk time</h2><div class="empty" style="padding:14px">Loading…</div>';
   const st=S.cs.stats.filter(r=>!S.ef||r.id===S.ef),sum=k=>st.reduce((a,r)=>a+(r[k]||0),0);
-  if(!st.length)return'<h2>Calls &amp; talk time</h2><div class="empty" style="padding:14px">No call data.</div>';
+  if(!st.length)return'<h2>Calls &amp; talk time</h2><div class="empty" style="padding:14px">'+(S.cs.err?'<b style="color:#b42318">Error: '+esc(S.cs.err)+'</b><br>Tap ⟳ to retry.':'No call data. (app v3 - server sent '+S.cs.stats.length+' PR rows)')+'</div>';
   return`<h2>Calls &amp; talk time · ${d===today()?'Today':dshow(d)}</h2><div style="overflow:auto"><table><tr><th>PR</th><th>Calls</th><th>Ans.</th><th>No ans.</th><th>Missed</th><th>Talk time</th><th>7 days</th></tr>`+
   st.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.calls}</td><td>${r.answered}</td><td>${r.notAnswered}</td><td>${r.missed}</td><td>${fmtT(r.talk)}</td><td>${fmtT(r.wkTalk)}</td></tr>`).join('')+
   (st.length>1?`<tr class="tot"><td>Total</td><td>${sum('calls')}</td><td>${sum('answered')}</td><td>${sum('notAnswered')}</td><td>${sum('missed')}</td><td>${fmtT(sum('talk'))}</td><td>${fmtT(sum('wkTalk'))}</td></tr>`:'')+
