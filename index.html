@@ -318,6 +318,7 @@ function openEditor(l){
   ${fl('f_calls','Calls made',`<div class="step"><button type="button" data-st="-1">−</button>${inp('f_calls','number',v.calls||0,'inputmode="numeric" min="0"')}<button type="button" data-st="1">+</button></div>`)}
   ${fl('f_next','Next follow-up',inp('f_nextFollowup','date',v.nextFollowup||'')+`<div class="qd"><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="3">3 days</button><button type="button" data-qd="7">1 week</button><button type="button" data-qd="0">Clear</button></div>`)}
   <div class="g2">${fl('f_lc','Last contact',inp('f_lastContact','date',v.lastContact||''))}${fl('f_fc','First called',inp('f_firstCalled','date',v.firstCalled||''))}</div>
+  ${fl('f_io','Interested on',inp('f_interestedOn','date',v.interestedOn||''))}
   <div class="sec">Payment</div>
   <div class="g2">${fl('f_fee','Package fee (₹)',inp('f_fee','number',v.fee||'','inputmode="numeric"'))}${fl('f_rec','Amount received (₹)',inp('f_received','number',v.received||'','inputmode="numeric"'))}</div>
   <div class="note" id="bal"></div>
