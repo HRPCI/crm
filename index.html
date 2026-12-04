@@ -198,7 +198,6 @@ function vLeads(){
   <div style="color:var(--mut);font-size:12px;margin:0 2px 8px">${n} lead${n===1?'':'s'}</div>`+
   (L.map(card).join('')||'<div class="empty">No leads found.</div>')+(n>S.lim?'<button class="more" id="more">Show more</button>':'');
 }
-function stats(a,d){const p=a.filter(l=>l.payDate===d);return{came:a.filter(l=>l.date===d).length,called:a.filter(l=>l.firstCalled===d).length,int:a.filter(l=>l.interestedOn===d).length,booked:p.length,cash:p.reduce((s,l)=>s+(+l.received||0),0)}}
 /* ---------- Call tracking (from CallLog) ---------- */
 const fmtT=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h?h+'h '+pad(m)+'m':m+'m '+pad(x)+'s'};
 async function loadCS(){
@@ -221,14 +220,12 @@ function vReport(){
   const sum=(a,k)=>a.reduce((s,l)=>s+(+l[k]||0),0);
   const day=stats(L,d);
   const rows=ex.map(e=>{const a=(S.leads||[]).filter(l=>l.execId===e.id),s=stats(a,d),mb=a.filter(l=>(l.payDate||'').startsWith(mp)).length;
-    return{e,n:a.length,s,mb,rec:sum(a,'received'),bal:sum(a,'fee')-sum(a,'received'),tg:e.target||0,intr:a.filter(l=>l.interestedOn).length,bk:a.filter(l=>l.payDate).length}});
   const st=(S.lists&&S.lists.status)||[],tot=L.length||1;
   const mbTot=L.filter(l=>(l.payDate||'').startsWith(mp)).length,tgTot=ex.reduce((s,e)=>s+(e.target||0),0);
   return execSel()+`<label class="lbl">Report date</label><input type="date" class="fi" id="rd" value="${d}">
   <h2>${d===today()?'Today':dshow(d)}</h2>
   <div class="kpis" style="grid-template-columns:repeat(5,1fr)"><div class="kpi"><b>${day.came}</b><span>Leads</span></div><div class="kpi"><b>${day.called}</b><span>Called</span></div><div class="kpi"><b>${day.int}</b><span>Interested</span></div><div class="kpi"><b>${day.booked}</b><span>Booked</span></div><div class="kpi"><b style="font-size:15px">${inr(day.cash)}</b><span>Received</span></div></div>
   <h2>All time</h2>
-  <div class="kpis"><div class="kpi"><b>${L.length}</b><span>Total leads</span></div><div class="kpi"><b>${L.filter(l=>l.interestedOn).length}</b><span>Interested</span></div><div class="kpi"><b>${L.filter(l=>l.payDate).length}</b><span>Booked</span></div><div class="kpi"><b style="font-size:16px">${inr(sum(L,'received'))}</b><span>Received</span></div><div class="kpi warn"><b style="font-size:16px">${inr(sum(L,'fee')-sum(L,'received'))}</b><span>Balance due</span></div><div class="kpi red"><b>${L.filter(l=>['OVERDUE','TODAY'].includes(alertOf(l))).length}</b><span>Follow-ups due</span></div></div>
   <h2>Monthly target</h2><div class="card" style="margin:0"><b>${mbTot}</b> booked this month${tgTot?` of ${tgTot} target`:''}${tgTot?`<div class="bar"><i style="width:${Math.min(100,mbTot/tgTot*100)}%"></i></div>`:''}</div>`+
   callSec()+(isAdmin()?`<h2>By executive</h2><div style="overflow:auto"><table><tr><th>Name</th><th>Leads</th><th>Int.</th><th>Booked</th><th>Month</th><th>Received</th><th>Balance</th></tr>${rows.map(r=>`<tr><td>${esc(r.e.name)}</td><td>${r.n}</td><td>${r.intr}</td><td>${r.bk}</td><td>${r.mb}/${r.tg}</td><td>${inr(r.rec)}</td><td>${inr(r.bal)}</td></tr>`).join('')}</table></div>`:'')+
   `<h2>Lead status funnel</h2>`+st.map(s=>{const c=L.filter(l=>l.status===s).length;return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(s)}</span><b>${c}</b></div><div class="bar"><i style="width:${c/tot*100}%"></i></div></div>`}).join('');
@@ -338,13 +335,11 @@ function closeEd(){$('#sheet').style.display='none';$('#ov').style.display='none
 async function doSave(l){
   const g=id=>$('#'+id)?$('#'+id).value.trim():'';
   const f={name:g('f_name'),phone:g('f_phone').replace(/\D/g,'').slice(-10),city:g('f_city'),date:g('f_date'),field:g('f_field'),award:g('f_award'),status:g('f_status'),priority:g('f_priority'),
-    calls:g('f_calls'),nextFollowup:g('f_nextFollowup'),lastContact:g('f_lastContact'),firstCalled:g('f_firstCalled'),interestedOn:g('f_interestedOn'),
     fee:g('f_fee'),received:g('f_received'),payDate:g('f_payDate'),payMode:g('f_payMode'),docs:g('f_docs'),remarks:g('f_remarks')};
   const err=m=>{$('#se').textContent=m};
   if(!f.name)return err('Enter lead name.');
   if(f.phone.length!==10)return err('WhatsApp number must be 10 digits.');
   const t=today();
-  if(f.status==='Interested'&&!f.interestedOn)f.interestedOn=t;
   if((+f.received>0)&&!f.payDate)f.payDate=t;
   if((+f.calls>0)&&!f.firstCalled)f.firstCalled=t;
   if((+f.calls>0)&&!f.lastContact)f.lastContact=t;
